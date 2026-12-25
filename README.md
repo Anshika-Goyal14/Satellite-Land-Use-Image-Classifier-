@@ -1,7 +1,7 @@
 # Satellite Land Use Classifier
 
 A convolutional neural network built **from scratch in PyTorch** that classifies
-21 types of land use from satellite imagery. No pretrained weights — every
+21 types of land use from satellite imagery. No pretrained weights were used and every
 Conv2d layer written by hand. Trained on the
 [UC Merced Land Use Dataset](http://weegee.vision.ucmerced.edu/datasets/landuse.html).
 
@@ -12,7 +12,7 @@ Conv2d layer written by hand. Trained on the
 | Metric | Value |
 |---|---|
 | Test Accuracy | 85.71% |
-| Val Accuracy (best) | 87.94% |
+| Val Accuracy (best) | 88.25% |
 | Classes | 21 |
 | Training images | 1,470 |
 | No pretrained weights | ✓ |
@@ -23,7 +23,6 @@ Conv2d layer written by hand. Trained on the
 
 Built with 4 convolutional blocks followed by a classifier head.
 Every layer written manually — no ResNet, no transfer learning.
-
 
 ---
 
@@ -57,10 +56,9 @@ river, runway, sparseresidential, storagetanks, tenniscourt
 | Epochs | 80 |
 | Batch size | 32 |
 | Image size | 128×128 |
-| Weight decay | 1e-4 |
 
 **Train augmentation:** RandomHorizontalFlip, RandomVerticalFlip,
-RandomRotation(45), Normalize(0.5, 0.5)
+Normalize(0.5, 0.5)
 
 **Val/Test:** Resize + Normalize only (no augmentation)
 
@@ -84,16 +82,13 @@ rather than learning new patterns.
 
 **Test accuracy: 85.71%** across 21 classes.
 
-Most confused class pairs:
+Largest off-diagonal counts in the test confusion matrix (each class has 15 test images):
 
-| True | Predicted | Reason |
+| True | Predicted | Count |
 |---|---|---|
-| storagetanks | baseballdiamond | Both are circular structures from above |
-| mediumresidential | denseresidential | Nearly identical layout at satellite resolution |
-| tenniscourt | parkinglot | Similar rectangular geometry and colour |
-
-These are intelligent failures — the model confuses classes that are
-genuinely visually similar from a satellite viewpoint, not random errors.
+| storagetanks | buildings | 3 |
+| storagetanks | denseresidential | 3 |
+| mediumresidential | denseresidential | 3 |
 
 ---
 
@@ -102,45 +97,44 @@ genuinely visually similar from a satellite viewpoint, not random errors.
 Grad-CAM shows which spatial regions of the input drove each prediction.
 Implemented from scratch using PyTorch forward and backward hooks.
 
-**Airplane** — heatmap centres on aircraft bodies, not the runway or ground.
-The model learned to detect the distinctive wing shape.
+**Airplane** — the heatmap is strongest on the aircraft bodies rather than
+the surrounding ground.
 
 ![Grad-CAM airplane](outputs/gradcam/airplane.png)
 
-**Intersection** — activation fires precisely on the road crossing.
-The model detects the cross pattern of perpendicular roads.
+**Intersection** — activation concentrates on the road crossing.
 
 ![Grad-CAM intersection](outputs/gradcam/intersection.png)
 
-**Parkinglot** — activates on the vertical lanes between car rows.
-The repeating stripe pattern is the discriminating feature.
+**Parkinglot** — activation runs along the rows of parked cars.
 
 ![Grad-CAM parkinglot](outputs/gradcam/parkinglot.png)
 
-**Forest** — heatmap is flat blue (uniform, no dominant region).
-The model recognises forest from global texture across the whole image,
-not from any specific location. This makes sense — forest looks the same
-everywhere in the frame.
+**Forest** — the heatmap shows a single small hotspot and is otherwise blank.
+For agricultural, beach, river and sparseresidential, the heatmap is entirely
+blank (all zeros after the ReLU). I haven't established why, so I make no
+claim about what the model has learned for these classes.
 
 ![Grad-CAM forest](outputs/gradcam/forest.png)
 
 ---
 
 ## Project Structure
-├── dataset.py # UCMercedDataset class, stratified splits
-├── model.py # CNN architecture (4 conv blocks)
-├── train.py # Training loop, validation, checkpointing
-├── evaluate.py # Test set evaluation, confusion matrix
-├── gradcam.py # Grad-CAM with PyTorch hooks
-├── utils.py # Loss saving and plotting
-├── checkpoints/ # Saved model weights
+
+```
+├── dataset.py        # UCMercedDataset class, stratified splits
+├── model.py          # CNN architecture (4 conv blocks)
+├── train.py          # Training loop, validation, checkpointing
+├── evaluate.py       # Test set evaluation, confusion matrix
+├── gradcam.py        # Grad-CAM with PyTorch hooks
+├── utils.py          # Loss saving and plotting
+├── checkpoints/      # Saved model weights
 ├── outputs/
-│ ├── loss_curve.png
-│ ├── confusion_matrix.png
-│ └── gradcam/ # 21 Grad-CAM images (one per class)
+│   ├── loss_curve.png
+│   ├── confusion_matrix.png
+│   └── gradcam/      # 21 Grad-CAM images (one per class)
 └── requirements.txt
-
-
+```
 
 ---
 
@@ -148,7 +142,7 @@ everywhere in the frame.
 
 ```bash
 git clone https://github.com/Anshika-Goyal14/Satellite-Land-Use-Image-Classifier-
-cd uc-merced-classifier
+cd Satellite-Land-Use-Image-Classifier-
 pip install -r requirements.txt
 
 # Download UC Merced dataset and place at UCMerced_LandUse/Images/
@@ -159,4 +153,3 @@ python3 gradcam.py
 ```
 
 ---
-
